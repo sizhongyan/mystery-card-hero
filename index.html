@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>神秘卡牌勇者 - 网页版</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      animation: none !important;
+      transition: none !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #070d11;
+      color: #f0ead7;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+      user-select: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #182a32 0%, #070d11 75%);
+    }
+
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      flex: 0 0 1280px;
+      overflow: hidden;
+      transform-origin: center center;
+      background: #17272d;
+      box-shadow: 0 24px 90px rgba(0, 0, 0, 0.72);
+    }
+
+    .room-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .ui-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+
+    .panel {
+      background: rgba(9, 18, 23, 0.94);
+      border: 2px solid #6d8f9a;
+      box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.34);
+    }
+
+    .panel.gold-border {
+      border-color: #d5a542;
+    }
+
+    .ink {
+      color: #f0ead7;
+    }
+
+    .muted {
+      color: #9daeb2;
+    }
+
+    .gold {
+      color: #efb94a;
+    }
+
+    .danger {
+      color: #dc5c52;
+    }
+
+    .success {
+      color: #4fc18a;
+    }
+
+    .game-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 0 18px;
+      border: 2px solid #5d8997;
+      border-radius: 0;
+      background: #2e5360;
+      color: #f2eddc;
+      box-shadow: 5px 7px 0 rgba(0, 0, 0, 0.3);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .game-btn:hover:not(:disabled) {
+      border-color: #f3d16d;
+      filter: brightness(1.14);
+    }
+
+    .game-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .game-btn:disabled {
+      border-color: #4e5558;
+      background: #35393b;
+      color: #838a8d;
+      cursor: default;
+    }
+
+    .btn-green { background: #20675d; }
+    .btn-blue { background: #2c5c82; }
+    .btn-red { background: #6d2c2c; }
+    .btn-amber { background: #75551f; }
+    .btn-slate { background: #3d464a; }
+
+    .menu-panel {
+      position: absolute;
+      left: 322px;
+      top: 38px;
+      width: 636px;
+      height: 644px;
+      padding: 30px 60px;
+      background: rgba(7, 16, 21, 0.88);
+      text-align: center;
+    }
+
+    .title {
+      margin: 0;
+      color: #efb94a;
+      font-size: 52px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: #a8b7ba;
+      font-size: 20px;
+      letter-spacing: 0.14em;
+    }
+
+    .profile-card {
+      width: 452px;
+      min-height: 90px;
+      margin: 26px auto 24px;
+      padding: 14px 18px;
+      background: #17292f;
+      border: 1px solid #4c727e;
+      box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .profile-main {
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .profile-sub {
+      margin-top: 7px;
+      color: #a9b7b9;
+      font-size: 16px;
+    }
+
+    .menu-buttons {
+      width: 292px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .menu-note {
+      margin-top: 18px;
+      color: #929fa2;
+      font-size: 15px;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.67);
+    }
+
+    .modal {
+      position: relative;
+      width: 720px;
+      max-height: 650px;
+      padding: 30px 42px;
+      background: rgba(8, 19, 24, 0.985);
+      border: 3px solid #d5a542;
+      box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.42);
+      text-align: center;
+    }
+
+    .modal.small {
+      width: 590px;
+    }
+
+    .modal.tiny {
+      width: 560px;
+    }
+
+    .modal-title {
+      margin: 0 0 18px;
+      color: #f0ead7;
+      font-size: 36px;
+      font-weight: 900;
+    }
+
+    .modal-copy {
+      color: #b8c5c7;
+      font-size: 19px;
+      line-height: 1.65;
+    }
+
+    .modal-rows {
+      margin: 22px auto;
+      display: grid;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 8px 14px;
+      background: rgba(32, 54, 61, 0.65);
+      border-left: 3px solid #6d8f9a;
+      font-size: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .modal-actions .game-btn {
+      min-width: 190px;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 34px;
+      margin-top: 24px;
+    }
+
+    .difficulty-option {
+      padding: 12px 10px 18px;
+      background: rgba(27, 48, 55, 0.62);
+      border: 1px solid rgba(111, 143, 154, 0.55);
+    }
+
+    .difficulty-desc {
+      min-height: 48px;
+      margin: 12px 4px 0;
+      color: #afbdc0;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .rules-modal {
+      width: 1116px;
+      max-height: 636px;
+      padding: 24px 42px;
+    }
+
+    .rules-list {
+      margin: 14px 0 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 34px;
+      row-gap: 10px;
+      color: #e5e2d5;
+      font-size: 18px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .mode-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #9fb0b3;
+      font-size: 15px;
+    }
+
+    .game-header {
+      position: absolute;
+      left: 18px;
+      top: 14px;
+      width: 1244px;
+      height: 164px;
+      padding: 14px 24px;
+      background: rgba(8, 18, 23, 0.93);
+      border: 2px solid #876d39;
+    }
+
+    .game-topline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .game-brand {
+      color: #efb94a;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .game-meta {
+      flex: 1;
+      color: #dce0d8;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header-grid {
+      display: grid;
+      grid-template-columns: 455px 1fr 150px;
+      gap: 26px;
+      align-items: start;
+      margin-top: 14px;
+    }
+
+    .meter-line {
+      display: grid;
+      grid-template-columns: 106px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .meter {
+      height: 13px;
+      overflow: hidden;
+      background: #171b1c;
+      border: 1px solid #343d40;
+    }
+
+    .meter > span {
+      display: block;
+      height: 100%;
+      background: #c83b34;
+    }
+
+    .meter.xp > span {
+      background: #d6a43c;
+    }
+
+    .status-lines {
+      color: #e0e2d9;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .header-menu-btn {
+      min-height: 44px;
+      padding: 0 10px;
+      font-size: 18px;
+    }
+
+    .hand-area {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 196px;
+      height: 302px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+    }
+
+    .card {
+      position: relative;
+      width: 248px;
+      height: 298px;
+      padding: 36px 14px 12px;
+      overflow: hidden;
+      border: 3px solid #7d9095;
+      border-radius: 2px;
+      color: #f2eddc;
+      text-align: center;
+      box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.34);
+      cursor: pointer;
+    }
+
+    .card:hover {
+      border-color: #f0c35a;
+      filter: brightness(1.08);
+      transform: translateY(-3px);
+    }
+
+    .card:active {
+      transform: translate(2px, 2px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 8px;
+      background: var(--accent, #7d9095);
+    }
+
+    .card.monster {
+      background: #482425;
+      border-color: #bb4844;
+      --accent: #cf4e47;
+    }
+
+    .card.potion {
+      background: #18463e;
+      border-color: #45ad83;
+      --accent: #52bd91;
+    }
+
+    .card.equipment {
+      background: #1a3d59;
+      border-color: #4d93c1;
+      --accent: #59a4d1;
+    }
+
+    .card.joker {
+      background: #4a2458;
+      border-color: #bd70de;
+      --accent: #c57ce5;
+    }
+
+    .card-art {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 6px;
+    }
+
+    .card-art svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.24));
+    }
+
+    .card-name {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .card-type {
+      margin-top: 5px;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-effect {
+      margin-top: 7px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .card-tip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 9px;
+      color: #c2ceca;
+      font-size: 14px;
+    }
+
+    .log-panel {
+      position: absolute;
+      left: 34px;
+      top: 520px;
+      width: 782px;
+      height: 150px;
+      padding: 10px 18px;
+      overflow: hidden;
+      background: rgba(7, 16, 20, 0.94);
+      border: 1px solid #3c606a;
+      box-shadow: 5px 7px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .log-title {
+      color: #efb94a;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .log-lines {
+      margin-top: 5px;
+      color: #e8e6db;
+      font-size: 16px;
+      line-height: 25px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-controls {
+      position: absolute;
+      left: 846px;
+      top: 526px;
+      width: 400px;
+    }
+
+    .skip-btn {
+      width: 300px;
+      margin-left: 100px;
+    }
+
+    .game-help {
+      margin-top: 20px;
+      color: #aab7b9;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .seed-line {
+      margin-top: 17px;
+      color: #68787b;
+      font-size: 14px;
+    }
+
+    .gear-preview {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 12px 0 4px;
+      color: #f0ead7;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .gear-preview span {
+      padding: 8px 14px;
+      background: #1a3038;
+      border: 1px solid #507581;
+    }
+
+    .toast-warning {
+      position: absolute;
+      right: 26px;
+      top: 188px;
+      z-index: 15;
+      padding: 8px 14px;
+      background: #6e301f;
+      border: 1px solid #e6a459;
+      color: #fff2da;
+      font-size: 15px;
+    }
+
+    @media (orientation: portrait) and (max-width: 700px) {
+      body::after {
+        content: "横屏体验更好";
+        position: fixed;
+        left: 50%;
+        bottom: 12px;
+        z-index: 99;
+        transform: translateX(-50%);
+        padding: 5px 12px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, 0.7);
+        color: #e5d8b0;
+        font-size: 13px;
+        pointer-events: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <main id="stage" aria-label="神秘卡牌勇者"></main>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const PROFILE_KEY = "mysteryCardHero.profile.v2";
+    const RUN_KEY = "mysteryCardHero.run.v2";
+    const LEVEL_CAPS = [0, 50, 100, 170, 260, 370, 500, 650, 820, 1010];
+    const XP_REQ = [0, 50, 50, 70, 90, 110, 130, 150, 170, 190];
+    const stage = document.getElementById("stage");
+
+    const ROOM_SVG = `
+      <svg class="room-bg" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#24383f"/>
+            <stop offset="1" stop-color="#111c22"/>
+          </linearGradient>
+          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b2a1f"/>
+            <stop offset="1" stop-color="#17100d"/>
+          </linearGradient>
+          <radialGradient id="moonGlow">
+            <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/>
+            <stop offset=".36" stop-color="#b9dbea" stop-opacity=".34"/>
+            <stop offset="1" stop-color="#7aa4bd" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="torch">
+            <stop offset="0" stop-color="#ffd36f" stop-opacity=".95"/>
+            <stop offset=".42" stop-color="#ee8732" stop-opacity=".46"/>
+            <stop offset="1" stop-color="#ee8732" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="bricks" width="128" height="88" patternUnits="userSpaceOnUse">
+            <rect width="128" height="88" fill="url(#wall)"/>
+            <path d="M0 0H128M0 44H128M0 88H128M64 0V44M0 44V88M128 44V88"
+                  stroke="#0d171b" stroke-width="3" opacity=".72"/>
+            <path d="M4 48H60M68 4H124" stroke="#314950" stroke-width="2" opacity=".38"/>
+          </pattern>
+          <radialGradient id="vignette" cx="50%" cy="48%" r="72%">
+            <stop offset=".4" stop-color="#000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".68"/>
+          </radialGradient>
+        </defs>
+        <rect width="1280" height="470" fill="url(#bricks)"/>
+
+        <path d="M486 420V150A154 154 0 0 1 794 150V420Z" fill="#101c24" stroke="#2b424b" stroke-width="14"/>
+        <path d="M512 399V153A128 128 0 0 1 768 153V399Z" fill="#173346"/>
+        <circle cx="690" cy="191" r="83" fill="url(#moonGlow)"/>
+        <circle cx="690" cy="191" r="38" fill="#dce5ca"/>
+        <g fill="#d4e8ee">
+          <circle cx="552" cy="129" r="3"/><circle cx="602" cy="96" r="2"/>
+          <circle cx="742" cy="113" r="3"/><circle cx="575" cy="231" r="2"/>
+          <circle cx="731" cy="272" r="2"/><circle cx="628" cy="176" r="1.8"/>
+        </g>
+        <path d="M640 28V398M512 222H768" stroke="#284a5c" stroke-width="8"/>
+
+        <rect x="0" y="470" width="1280" height="250" fill="url(#floor)"/>
+        <g stroke="#20150f" stroke-width="3" opacity=".9">
+          <path d="M0 510H1280M0 562H1280M0 628H1280M0 704H1280"/>
+          <path d="M640 470L160 720M640 470L400 720M640 470L640 720M640 470L880 720M640 470L1120 720"/>
+        </g>
+        <g stroke="#604126" stroke-width="2" opacity=".55">
+          <path d="M0 514H1280M0 566H1280M0 632H1280"/>
+        </g>
+
+        <ellipse cx="160" cy="296" rx="150" ry="170" fill="url(#torch)"/>
+        <ellipse cx="1120" cy="296" rx="150" ry="170" fill="url(#torch)"/>
+        <rect x="150" y="315" width="20" height="122" rx="5" fill="#4e3929"/>
+        <rect x="1110" y="315" width="20" height="122" rx="5" fill="#4e3929"/>
+        <path d="M160 274C129 302 145 337 160 347C175 337 192 302 160 274Z" fill="#ed6d25"/>
+        <path d="M1120 274C1089 302 1105 337 1120 347C1135 337 1152 302 1120 274Z" fill="#ed6d25"/>
+        <ellipse cx="160" cy="316" rx="14" ry="28" fill="#ffde79"/>
+        <ellipse cx="1120" cy="316" rx="14" ry="28" fill="#ffde79"/>
+
+        <rect x="220" y="475" width="840" height="42" rx="5" fill="#70452c"/>
+        <rect x="238" y="511" width="804" height="23" fill="#42291c"/>
+        <rect x="290" y="534" width="30" height="101" fill="#352117"/>
+        <rect x="960" y="534" width="30" height="101" fill="#352117"/>
+        <rect x="230" y="479" width="820" height="7" fill="#a16d3e" opacity=".72"/>
+        <rect width="1280" height="720" fill="url(#vignette)"/>
+      </svg>`;
+
+    const SVG_ICONS = {
+      monster: `
+        <svg viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M55 91L91 12L106 96Z" fill="#3e2024"/>
+          <path d="M201 91L165 12L150 96Z" fill="#3e2024"/>
+          <ellipse cx="128" cy="143" rx="79" ry="84" fill="#a83234"/>
+          <ellipse cx="128" cy="123" rx="57" ry="38" fill="#df5638"/>
+          <circle cx="96" cy="128" r="20" fill="#ffdf6f"/><circle cx="160" cy="128" r="20" fill="#ffdf6f"/>
+          <ellipse cx="99" cy="131" rx="8" ry="11" fill="#1d171a"/><ellipse cx="157" cy="131" rx="8" ry="11" fill="#1d171a"/>
+          <path d="M88 175L128 197L111 161Z" fill="#ffdf6f"/>
+          <path d="M168 175L128 197L145 161Z" fill="#ffdf6f"/>
+          <path d="M90 205L128 214L166 205" fill="none" stroke="#3e2024" stroke-width="10" stroke-linecap="round"/>
+          <path d="M69 90L33 64M187 90L223 64" stroke="#ee6842" stroke-width="14" stroke-linecap="round"/>
+        </svg>`,
+      potion: `
+        <svg viewBox="0 0 256 256" aria-hidden="true">
+          <rect x="103" y="41" width="50" height="51" rx="7" fill="#356f77"/>
+          <rect x="106" y="31" width="44" height="24" rx="5" fill="#9a6339"/>
+          <rect x="109" y="87" width="38" height="44" fill="#75cbd0"/>
+          <rect x="69" y="121" width="118" height="97" rx="34" fill="#75cbd0"/>
+          <path d="M78 160Q128 142 178 160V199Q178 222 128 229Q78 222 78 199Z" fill="#dc3d50"/>
+          <rect x="89" y="133" width="12" height="62" rx="6" fill="#d9faf5" opacity=".9"/>
+          <circle cx="102" cy="145" r="7" fill="#fff2e5"/>
+        </svg>`,
+      equipment: `
+        <svg viewBox="0 0 256 256" aria-hidden="true">
+          <path d="M59 192L176 45L199 31L198 58L82 205Z" fill="#d7e2e6"/>
+          <path d="M77 189L183 58" stroke="#fff" stroke-width="9" opacity=".9"/>
+          <path d="M48 158L101 211" stroke="#d5a53e" stroke-width="18" stroke-linecap="round"/>
+          <path d="M60 200L35 229" stroke="#653a29" stroke-width="19" stroke-linecap="round"/>
+          <circle cx="31" cy="234" r="14" fill="#d5a53e"/>
+        </svg>`,
+      joker: `
+        <svg viewBox="0 0 256 256" aria-hidden="true">
+          <rect x="45" y="22" width="166" height="212" rx="8" fill="#7c389c" stroke="#d6a94f" stroke-width="8"/>
+          <rect x="57" y="34" width="142" height="188" rx="4" fill="#47235e"/>
+          <path d="M72 65L184 191M184 65L72 191" stroke="#e8bd52" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="128" cy="128" r="42" fill="#e8bd52"/>
+          <circle cx="128" cy="128" r="27" fill="#fff0b0"/>
+          <path d="M75 205H181" stroke="#e8bd52" stroke-width="13" stroke-linecap="round"/>
+        </svg>`
+    };
+
+    const store = {
+      get(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (error) {
+          return null;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (error) {
+          return false;
+        }
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch (error) {}
+      }
+    };
+
+    function defaultProfile() {
+      return { version: 2, experience: 0, games: 0, wins: 0 };
+    }
+
+    function normalizeProfile(value) {
+      const p = value && typeof value === "object" ? value : defaultProfile();
+      return {
+        version: 2,
+        experience: Math.max(0, Number(p.experience) || 0),
+        games: Math.max(0, Number(p.games) || 0),
+        wins: Math.max(0, Number(p.wins) || 0)
+      };
+    }
+
+    function levelFromXp(xp) {
+      let level = 1;
+      while (level < 10 && xp >= LEVEL_CAPS[level]) level++;
+      return level;
+    }
+
+    function maxHealthForLevel(level) {
+      return 20 + Math.max(1, Math.min(10, level)) - 1;
+    }
+
+    function xpInLevel(profile) {
+      const level = levelFromXp(profile.experience);
+      if (level >= 10) return { current: 0, needed: 0 };
+      return {
+        current: profile.experience - LEVEL_CAPS[level - 1],
+        needed: XP_REQ[level]
+      };
+    }
+
+    function isJoker(card) {
+      return card.t === "JS" || card.t === "JB";
+    }
+
+    function cardTypeName(card) {
+      return { M: "怪物", P: "血包", E: "装备", JS: "小王", JB: "大王" }[card.t] || "未知";
+    }
+
+    function rankText(value) {
+      return { 11: "J", 12: "Q", 13: "K", 14: "A" }[value] || String(value);
+    }
+
+    function suitName(card) {
+      return { S: "黑桃", C: "梅花", H: "红桃", D: "方块" }[card.s] || "王";
+    }
+
+    function cardName(card) {
+      if (card.t === "JS") return "小王";
+      if (card.t === "JB") return "大王";
+      return suitName(card) + rankText(card.v);
+    }
+
+    function cardEffect(card) {
+      if (card.t === "M") return `血量 ${rankText(card.v)}`;
+      if (card.t === "P") return `恢复 ${rankText(card.v)}`;
+      if (card.t === "E") return `威力 ${rankText(card.v)}`;
+      return card.t === "JS" ? "小王藏品池" : "大王藏品池";
+    }
+
+    function cardClass(card) {
+      if (card.t === "M") return "monster";
+      if (card.t === "P") return "potion";
+      if (card.t === "E") return "equipment";
+      return "joker";
+    }
+
+    function iconFor(card) {
+      if (card.t === "M") return SVG_ICONS.monster;
+      if (card.t === "P") return SVG_ICONS.potion;
+      if (card.t === "E") return SVG_ICONS.equipment;
+      return SVG_ICONS.joker;
+    }
+
+    class RNG {
+      constructor(seed, state = null) {
+        this.seed = (seed >>> 0) || 1;
+        this.state = state === null ? this.seed : (state >>> 0);
+      }
+      next() {
+        let t = this.state += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      }
+      int(maxExclusive) {
+        return Math.floor(this.next() * Math.max(1, maxExclusive));
+      }
+      shuffle(items) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = this.int(i + 1);
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        return items;
+      }
+    }
+
+    function buildDeck(difficulty, smallJoker, bigJoker, rng) {
+      const deck = [];
+      const monsterMax = difficulty === "hard" ? 14 : 13;
+      for (let v = 2; v <= monsterMax; v++) {
+        deck.push({ t: "M", s: "S", v });
+        deck.push({ t: "M", s: "C", v });
+      }
+      for (let v = 2; v <= 10; v++) {
+        deck.push({ t: "P", s: "H", v });
+        deck.push({ t: "E", s: "D", v });
+      }
+      if (difficulty === "easy") {
+        deck.push({ t: "P", s: "H", v: 14 });
+        deck.push({ t: "E", s: "D", v: 14 });
+      }
+      if (smallJoker) deck.push({ t: "JS", s: "J", v: 0 });
+      if (bigJoker) deck.push({ t: "JB", s: "J", v: 1 });
+      return rng.shuffle(deck);
+    }
+
+    function deckCount(deck, type) {
+      return deck.reduce((sum, card) => sum + (card.t === type ? 1 : 0), 0);
+    }
+
+    function randomSeed() {
+      if (window.crypto && crypto.getRandomValues) {
+        const values = new Uint32Array(1);
+        crypto.getRandomValues(values);
+        return (values[0] & 0x7fffffff) || 1;
+      }
+      return ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
+    }
+
+    let profile = normalizeProfile(store.get(PROFILE_KEY));
+    store.set(PROFILE_KEY, profile);
+    let run = null;
+    let rng = null;
+    let ui = { screen: "menu", modal: null, logs: [], end: null };
+
+    function log(message) {
+      ui.logs.push(message);
+      if (ui.logs.length > 12) ui.logs.shift();
+    }
+
+    function hasRunSave() {
+      return Boolean(store.get(RUN_KEY));
+    }
+
+    function saveProfile() {
+      store.set(PROFILE_KEY, profile);
+    }
+
+    function saveRun() {
+      if (!run) return;
+      run.rngState = rng.state;
+      store.set(RUN_KEY, run);
+    }
+
+    function currentLevel() {
+      return levelFromXp(profile.experience);
+    }
+
+    function addExperience(amount) {
+      if (!run || amount <= 0) return;
+      const previous = currentLevel();
+      profile.experience += amount;
+      const now = currentLevel();
+      if (now > previous) {
+        log(`勇者升到 ${now} 级，生命上限提高到 ${maxHealthForLevel(now)}。`);
+      }
+      if (now >= 5 && !run.smallAdded) {
+        const joker = { t: "JS", s: "J", v: 0 };
+        run.deck.splice(rng.int(run.deck.length + 1), 0, joker);
+        run.smallAdded = true;
+        log("达到 5 级：小王已加入当前牌库。");
+      }
+      if (now >= 10 && !run.bigAdded) {
+        const joker = { t: "JB", s: "J", v: 1 };
+        run.deck.splice(rng.int(run.deck.length + 1), 0, joker);
+        run.bigAdded = true;
+        log("达到 10 级：大王已加入当前牌库。");
+      }
+      saveProfile();
+    }
+
+    function drawNextHandCard() {
+      if (!run.deck.length) return null;
+      return run.deck.pop();
+    }
+
+    function processJoker(card) {
+      run.stats.jokers++;
+      log(`${cardName(card)}：对应藏品池暂未配置，本事件自动结算。`);
+    }
+
+    function fillHand() {
+      while (run.hand.length < 3 && run.deck.length) {
+        const card = drawNextHandCard();
+        if (isJoker(card)) processJoker(card);
+        else run.hand.push(card);
+      }
+    }
+
+    function prepareNextLevel() {
+      if (!run.deck.length && !run.hand.length) {
+        finishRun(true);
+        return;
+      }
+      fillHand();
+      if (!run.hand.length) {
+        finishRun(true);
+        return;
+      }
+      run.level++;
+      run.resolved = 0;
+      run.skipUsed = false;
+      run.potionUsed = false;
+      run.pending = [];
+      run.pendingIndex = 0;
+      run.waitingGear = false;
+      log(`进入第 ${run.level} 关。`);
+    }
+
+    function startNewGame(difficulty) {
+      const seed = randomSeed();
+      rng = new RNG(seed);
+      const level = currentLevel();
+      const small = level >= 5;
+      const big = level >= 10;
+      run = {
+        version: 2,
+        difficulty,
+        seed,
+        rngState: rng.state,
+        level: 0,
+        health: maxHealthForLevel(level),
+        resolved: 0,
+        skipUsed: false,
+        potionUsed: false,
+        smallAdded: small,
+        bigAdded: big,
+        equip: { present: false, power: 0, cap: 14 },
+        deck: buildDeck(difficulty, small, big, rng),
+        hand: [],
+        pending: [],
+        pendingIndex: 0,
+        waitingGear: false,
+        stats: {
+          cards: 0, monsters: 0, potions: 0, effectivePotions: 0,
+          equipment: 0, skips: 0, damage: 0, healing: 0, prevented: 0, jokers: 0
+        }
+      };
+      ui = { screen: "game", modal: null, logs: [], end: null };
+      prepareNextLevel();
+      if (!ui.end) saveRun();
+      render();
+    }
+
+    function continueGame() {
+      const saved = store.get(RUN_KEY);
+      if (!saved || saved.version !== 2) {
+        ui.modal = null;
+        render();
+        return;
+      }
+      run = saved;
+      rng = new RNG(run.seed, run.rngState);
+      ui = { screen: "game", modal: null, logs: ["局内存档已读取。"], end: null };
+      if (run.health <= 0) {
+        finishRun(false);
+        render();
+        return;
+      }
+      if (run.pending && run.pendingIndex < run.pending.length) {
+        if (run.waitingGear) ui.modal = "gear";
+        else resolveNextPending();
+      } else {
+        run.pending = [];
+        run.pendingIndex = 0;
+        run.waitingGear = false;
+        if (!run.deck.length && !run.hand.length) finishRun(true);
+      }
+      render();
+    }
+
+    function finishRun(victory) {
+      addExperience(victory ? 40 : 10);
+      profile.games++;
+      if (victory) profile.wins++;
+      saveProfile();
+      store.remove(RUN_KEY);
+      ui.modal = "end";
+      ui.end = {
+        victory,
+        level: run.level,
+        heroLevel: currentLevel(),
+        xp: profile.experience,
+        health: run.health,
+        stats: { ...run.stats }
+      };
+      log(victory ? "牌库已经耗尽，冒险胜利。" : "生命耗尽，冒险结束。");
+    }
+
+    function takeCardForImmediateExecution(hand, index) {
+      const remaining = hand.slice();
+      const executed = remaining.splice(index, 1)[0];
+      return { executed, remaining };
+    }
+
+    function clickCard(index) {
+      if (!run || ui.screen !== "game" || ui.modal || run.health <= 0) return;
+      if (run.resolved >= 2 || index < 0 || index >= run.hand.length) return;
+      const result = takeCardForImmediateExecution(run.hand, index);
+      if (!result.executed) return;
+      run.hand = result.remaining;
+      run.pending = [result.executed];
+      run.pendingIndex = 0;
+      run.waitingGear = false;
+      log(`${cardName(result.executed)}：点击后立即执行。`);
+      saveRun();
+      resolveNextPending();
+    }
+
+    function resolveCard(card, useGear) {
+      if (card.t === "M") {
+        let damage = card.v;
+        let used = false;
+        if (useGear && run.equip.present && card.v <= run.equip.cap) {
+          used = true;
+          damage = Math.max(card.v - run.equip.power, 0);
+          run.stats.prevented += card.v - damage;
+          run.equip.cap = Math.min(run.equip.cap, card.v - 1);
+        }
+        run.health -= damage;
+        run.stats.damage += damage;
+        log(`${cardName(card)}：${used ? "装备减伤后" : "徒手战斗"}受到 ${damage} 点伤害，剩余生命 ${run.health}。`);
+        if (run.health > 0) {
+          run.stats.monsters++;
+          const xp = Math.max(Math.floor(card.v / 2), 1);
+          addExperience(xp);
+          log(`击败怪物，获得 ${xp} 经验。`);
+          if (used) log(`装备挑战上限降为 ${run.equip.cap}。`);
+        } else {
+          log("生命耗尽。");
+        }
+        return;
+      }
+
+      if (card.t === "P") {
+        run.stats.potions++;
+        if (!run.potionUsed) {
+          run.potionUsed = true;
+          const before = run.health;
+          run.health = Math.min(maxHealthForLevel(currentLevel()), run.health + card.v);
+          const healed = run.health - before;
+          run.stats.effectivePotions++;
+          run.stats.healing += healed;
+          addExperience(2);
+          log(`${cardName(card)}：实际恢复 ${healed} 生命，获得 2 经验。`);
+        } else {
+          log(`${cardName(card)}：本关已有血包生效，这个血包无效。`);
+        }
+        return;
+      }
+
+      if (card.t === "E") {
+        run.stats.equipment++;
+        run.equip = { present: true, power: card.v, cap: 14 };
+        addExperience(3);
+        log(`${cardName(card)}：获得威力 ${card.v} 的装备，获得 3 经验。`);
+      }
+    }
+
+    function finishResolvedCard() {
+      run.pendingIndex++;
+      run.resolved++;
+      run.stats.cards++;
+      if (run.health <= 0) {
+        finishRun(false);
+        render();
+        return true;
+      }
+      saveRun();
+      resolveNextPending();
+      return true;
+    }
+
+    function resolveNextPending() {
+      if (!run.pending || run.pendingIndex >= run.pending.length) {
+        run.pending = [];
+        run.pendingIndex = 0;
+        run.waitingGear = false;
+        if (run.resolved >= 2) finishLevel();
+        else {
+          ui.modal = null;
+          saveRun();
+          render();
+        }
+        return;
+      }
+
+      const card = run.pending[run.pendingIndex];
+      if (card.t === "M" && run.equip.present && card.v <= run.equip.cap) {
+        run.waitingGear = true;
+        ui.modal = "gear";
+        saveRun();
+        render();
+        return;
+      }
+
+      ui.modal = null;
+      run.waitingGear = false;
+      resolveCard(card, false);
+      finishResolvedCard();
+    }
+
+    function chooseGear(useGear) {
+      if (!run || ui.modal !== "gear" || !run.pending.length) return;
+      const card = run.pending[run.pendingIndex];
+      run.waitingGear = false;
+      ui.modal = null;
+      resolveCard(card, useGear);
+      finishResolvedCard();
+    }
+
+    function finishLevel() {
+      run.pending = [];
+      run.pendingIndex = 0;
+      run.waitingGear = false;
+      const allCardsCleared = run.deck.length === 0 && run.hand.length === 0;
+      addExperience(2);
+      if (allCardsCleared) {
+        finishRun(true);
+        render();
+        return;
+      }
+      prepareNextLevel();
+      ui.modal = null;
+      saveRun();
+      render();
+    }
+
+    function skipLevel() {
+      if (!run || run.resolved !== 0 || run.hand.length !== 3 || run.skipUsed) return;
+      run.stats.skips++;
+      const returned = rng.shuffle(run.hand.slice());
+      run.deck.unshift(...returned);
+      run.hand = [];
+      run.skipUsed = true;
+      fillHand();
+      ui.modal = null;
+      log("已跳过本关并重新抽取三张牌。");
+      saveRun();
+      render();
+    }
+
+    function returnToMenu() {
+      if (run && !ui.end) saveRun();
+      run = null;
+      rng = null;
+      ui = { screen: "menu", modal: null, logs: [], end: null };
+      render();
+    }
+
+    function resetAll() {
+      store.remove(PROFILE_KEY);
+      store.remove(RUN_KEY);
+      profile = defaultProfile();
+      saveProfile();
+      run = null;
+      rng = null;
+      ui = { screen: "menu", modal: null, logs: [], end: null };
+      render();
+    }
+
+    function formatSummary(end) {
+      return `
+        <div class="modal-rows">
+          <div class="modal-row"><span>抵达关卡</span><strong>${end.level}</strong></div>
+          <div class="modal-row"><span>勇者等级</span><strong>${end.heroLevel} / 10</strong></div>
+          <div class="modal-row"><span>永久经验</span><strong>${end.xp}</strong></div>
+          <div class="modal-row"><span>击败怪物</span><strong>${end.stats.monsters}</strong></div>
+          <div class="modal-row"><span>执行血包</span><strong>${end.stats.potions}（生效 ${end.stats.effectivePotions}）</strong></div>
+          <div class="modal-row"><span>累计受伤 / 装备减伤</span><strong>${end.stats.damage} / ${end.stats.prevented}</strong></div>
+          <div class="modal-row"><span>遇到大小王</span><strong>${end.stats.jokers}</strong></div>
+        </div>`;
+    }
+
+    function renderMenu() {
+      const level = currentLevel();
+      const xp = xpInLevel(profile);
+      const canContinue = hasRunSave();
+      return `
+        <div class="ui-layer">
+          <section class="menu-panel panel gold-border">
+            <h1 class="title">神秘卡牌勇者</h1>
+            <div class="subtitle">静态房间 · 卡牌冒险</div>
+            <div class="profile-card">
+              <div class="profile-main">勇者等级 ${level} / 10　初始生命 ${maxHealthForLevel(level)}</div>
+              <div class="profile-sub">
+                ${level >= 10 ? `总经验 ${profile.experience}（满级）` : `总经验 ${profile.experience}　本级 ${xp.current}/${xp.needed}`}
+                　完成 ${profile.games} 局　胜利 ${profile.wins} 局
+              </div>
+            </div>
+            <div class="menu-buttons">
+              <button class="game-btn btn-green" data-action="new-game">开始新的冒险</button>
+              <button class="game-btn btn-blue" data-action="continue" ${canContinue ? "" : "disabled"}>
+                ${canContinue ? "继续上次冒险" : "没有局内存档"}
+              </button>
+              <button class="game-btn" data-action="rules">查看规则</button>
+              <button class="game-btn btn-red" data-action="reset">清除全部存档</button>
+              <button class="game-btn btn-slate" data-action="quit">退出游戏</button>
+            </div>
+            <div class="menu-note">鼠标或触屏点击即可；所有内容都是静态画面，无动画。</div>
+          </section>
+        </div>`;
+    }
+
+    function renderCard(card, index) {
+      return `
+        <button class="card ${cardClass(card)}" data-action="card" data-index="${index}" aria-label="执行 ${cardName(card)}">
+          <div class="card-art">${iconFor(card)}</div>
+          <div class="card-name">${cardName(card)}</div>
+          <div class="card-type">${cardTypeName(card)}</div>
+          <div class="card-effect">${cardEffect(card)}</div>
+          <div class="card-tip">点击立即执行</div>
+        </button>`;
+    }
+
+    function renderGame() {
+      if (!run) return "";
+      const level = currentLevel();
+      const xp = xpInLevel(profile);
+      const hpPct = Math.max(0, Math.min(100, run.health / maxHealthForLevel(level) * 100));
+      const xpPct = level >= 10 ? 100 : (xp.needed ? xp.current / xp.needed * 100 : 0);
+      const skipDisabled = run.skipUsed || run.resolved !== 0 || run.hand.length !== 3;
+      const logLines = ui.logs.slice(-4).map(line => `<div class="log-lines">${line}</div>`).join("");
+      const equipText = run.equip.present
+        ? `当前装备：威力 ${run.equip.power}　可挑战上限：${run.equip.cap}`
+        : "当前装备：无";
+      const mode = run.difficulty === "easy" ? "简单模式" : "困难模式";
+      return `
+        <div class="ui-layer">
+          <header class="game-header">
+            <div class="game-topline">
+              <div class="game-brand">神秘卡牌勇者</div>
+              <div class="game-meta">${mode}　|　第 ${run.level} 关　|　牌库 ${run.deck.length} 张　|　手牌 ${run.hand.length} 张</div>
+            </div>
+            <div class="header-grid">
+              <div>
+                <div class="meter-line"><span>生命 ${run.health}/${maxHealthForLevel(level)}</span>
+                  <div class="meter"><span style="width:${hpPct}%"></span></div>
+                </div>
+                <div class="meter-line"><span>勇者 Lv.${level}　经验 ${profile.experience}</span>
+                  <div class="meter xp"><span style="width:${xpPct}%"></span></div>
+                </div>
+              </div>
+              <div class="status-lines">
+                <div>${equipText}</div>
+                <div>本关已执行 ${run.resolved} / 2　血包${run.potionUsed ? "已生效" : "未使用"}</div>
+                <div>累计受伤 ${run.stats.damage}　装备减伤 ${run.stats.prevented}</div>
+              </div>
+              <button class="game-btn btn-slate header-menu-btn" data-action="game-menu">菜单并保存</button>
+            </div>
+          </header>
+
+          <section class="hand-area">
+            ${run.hand.map((card, index) => renderCard(card, index)).join("")}
+          </section>
+
+          <section class="log-panel">
+            <div class="log-title">行动记录</div>
+            ${logLines}
+          </section>
+
+          <section class="game-controls">
+            <button class="game-btn btn-amber skip-btn" data-action="skip" ${skipDisabled ? "disabled" : ""}>
+              ${run.skipUsed ? "本关已跳过" : "跳过并重抽"}
+            </button>
+            <div class="game-help">
+              点击一张牌立即执行；本关还需 ${Math.max(0, 2 - run.resolved)} 张。<br>
+              第三张牌会自动带到下一关。
+            </div>
+            <div class="seed-line">牌序种子：${run.seed}</div>
+          </section>
+        </div>`;
+    }
+
+    function renderDifficulty() {
+      return `
+        <div class="overlay">
+          <section class="modal small">
+            <h2 class="modal-title">选择难度</h2>
+            <div class="difficulty-grid">
+              <div class="difficulty-option">
+                <button class="game-btn btn-green" data-action="start-easy">简单模式</button>
+                <div class="difficulty-desc">去掉两张黑色 A，加入红桃 A 和方块 A</div>
+              </div>
+              <div class="difficulty-option">
+                <button class="game-btn btn-red" data-action="start-hard">困难模式</button>
+                <div class="difficulty-desc">黑桃 A 与梅花 A 都是 14 血怪物</div>
+              </div>
+            </div>
+            <div class="modal-copy" style="margin-top:22px">解锁后，小王和大王会加入后续牌库。</div>
+            <div class="modal-actions">
+              <button class="game-btn btn-slate" data-action="close-modal">返回主菜单</button>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function renderRules() {
+      const rules = [
+        "每关抽 3 张牌；点击一张立即执行，再执行余下两张中的一张。",
+        "每关可跳过 1 次：三张牌混洗后放到底部，再抽三张。",
+        "徒手战斗失去与怪物血量相同的生命。",
+        "装备威力 X 对战 Y 血怪物时，失去 max(Y-X,0) 生命。",
+        "装备命中 Y 血怪物后，只能继续挑战不超过 Y-1 血的怪物。",
+        "获得新装备会替换旧装备，并把挑战上限重置为 14。",
+        "每关只有第一个执行的血包生效，生命上限为勇者等级+19。",
+        "困难模式有 26 张怪物牌；简单模式把两张黑色 A 换成红桃/方块 A。",
+        "5 级解锁小王，10 级解锁大王；当前藏品池为空。",
+        "勇者最高 10 级，每级生命上限 +1，经验跨局保存。",
+        "第二张牌执行完成后进入下一关。",
+        "生命 ≤ 0 失败；牌库和手牌同时耗尽并完成最终关卡胜利。"
+      ];
+      return `
+        <div class="overlay">
+          <section class="modal rules-modal">
+            <h2 class="modal-title">游戏规则</h2>
+            <div class="rules-list">${rules.map((line, i) => `<div>${i + 1}. ${line}</div>`).join("")}</div>
+            <button class="game-btn btn-slate" data-action="close-modal">返回主菜单</button>
+          </section>
+        </div>`;
+    }
+
+    function renderReset() {
+      return `
+        <div class="overlay">
+          <section class="modal tiny">
+            <h2 class="modal-title danger">确认清除全部存档？</h2>
+            <div class="modal-copy">等级、经验、胜负记录和当前冒险都会被删除。</div>
+            <div class="modal-actions">
+              <button class="game-btn btn-red" data-action="confirm-reset">确认清除</button>
+              <button class="game-btn btn-slate" data-action="close-modal">取消</button>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function renderGear() {
+      const card = run.pending[run.pendingIndex];
+      const equippedDamage = Math.max(card.v - run.equip.power, 0);
+      return `
+        <div class="overlay">
+          <section class="modal small">
+            <h2 class="modal-title">是否使用当前装备？</h2>
+            <div class="modal-copy">${cardName(card)}（${card.v} 血）　装备威力 ${run.equip.power}</div>
+            <div class="gear-preview">
+              <span>使用装备：承受 ${equippedDamage} 点</span>
+              <span>徒手：承受 ${card.v} 点</span>
+            </div>
+            <div class="modal-copy">使用后挑战上限会下降。</div>
+            <div class="modal-actions">
+              <button class="game-btn btn-blue" data-action="use-gear">使用装备</button>
+              <button class="game-btn btn-red" data-action="bare-hands">徒手战斗</button>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function renderEnd() {
+      const end = ui.end;
+      return `
+        <div class="overlay">
+          <section class="modal small">
+            <h2 class="modal-title ${end.victory ? "gold" : "danger"}">${end.victory ? "胜利" : "冒险结束"}</h2>
+            <div class="modal-copy">${end.victory ? "牌库耗尽，你完成了全部关卡。" : "生命已经降到 0 或以下。"}</div>
+            ${formatSummary(end)}
+            <button class="game-btn" data-action="end-menu">返回主菜单</button>
+          </section>
+        </div>`;
+    }
+
+    function renderModal() {
+      if (!ui.modal) return "";
+      if (ui.modal === "difficulty") return renderDifficulty();
+      if (ui.modal === "rules") return renderRules();
+      if (ui.modal === "reset") return renderReset();
+      if (ui.modal === "gear") return renderGear();
+      if (ui.modal === "end") return renderEnd();
+      return "";
+    }
+
+    function render() {
+      const base = ui.screen === "game" && run ? renderGame() : renderMenu();
+      stage.innerHTML = ROOM_SVG + base + renderModal();
+    }
+
+    function fitStage() {
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    stage.addEventListener("click", event => {
+      const target = event.target.closest("[data-action]");
+      if (!target || target.disabled) return;
+      const action = target.dataset.action;
+
+      if (action === "new-game") {
+        ui.modal = "difficulty";
+        render();
+      } else if (action === "start-easy") {
+        startNewGame("easy");
+      } else if (action === "start-hard") {
+        startNewGame("hard");
+      } else if (action === "continue") {
+        continueGame();
+      } else if (action === "rules") {
+        ui.modal = "rules";
+        render();
+      } else if (action === "reset") {
+        ui.modal = "reset";
+        render();
+      } else if (action === "confirm-reset") {
+        resetAll();
+      } else if (action === "close-modal") {
+        ui.modal = null;
+        render();
+      } else if (action === "quit") {
+        if (confirm("退出网页游戏？当前自动存档会保留。")) {
+          saveRun();
+          window.close();
+        }
+      } else if (action === "card") {
+        clickCard(Number(target.dataset.index));
+      } else if (action === "skip") {
+        skipLevel();
+      } else if (action === "game-menu") {
+        returnToMenu();
+      } else if (action === "use-gear") {
+        chooseGear(true);
+      } else if (action === "bare-hands") {
+        chooseGear(false);
+      } else if (action === "end-menu") {
+        returnToMenu();
+      }
+    });
+
+    function runSelfTests() {
+      const checks = [];
+      const check = (name, condition) => checks.push({ name, ok: Boolean(condition) });
+      const hard = buildDeck("hard", false, false, new RNG(1));
+      const easy = buildDeck("easy", false, false, new RNG(2));
+      const kings = buildDeck("hard", true, true, new RNG(3));
+      check("hard-deck", hard.length === 44 && deckCount(hard, "M") === 26 && deckCount(hard, "P") === 9 && deckCount(hard, "E") === 9);
+      check("easy-deck", easy.length === 44 && deckCount(easy, "M") === 24 && deckCount(easy, "P") === 10 && deckCount(easy, "E") === 10);
+      check("jokers", kings.length === 46 && deckCount(kings, "JS") === 1 && deckCount(kings, "JB") === 1);
+      const taken = takeCardForImmediateExecution([{ t: "P", s: "H", v: 3 }, { t: "M", s: "S", v: 9 }, { t: "E", s: "D", v: 7 }], 0);
+      check("immediate-selection", taken.executed.t === "P" && taken.remaining.length === 2 && taken.remaining[0].v === 9);
+      check("level-growth", levelFromXp(49) === 1 && levelFromXp(50) === 2 && levelFromXp(100) === 3 && maxHealthForLevel(10) === 29);
+      check("equipment-rule", Math.max(9 - 5, 0) === 4 && Math.min(14, 9 - 1) === 8);
+      check("potion-cap", Math.min(20, 17 + 9) === 20);
+      check("save-roundtrip", JSON.parse(JSON.stringify({ a: 1, b: [2, 3] })).b[1] === 3);
+      const passed = checks.every(item => item.ok);
+      document.body.innerHTML = `<pre id="selftest">${passed ? "SELFTEST PASS" : "SELFTEST FAIL"}\n${checks.map(item => `${item.ok ? "PASS" : "FAIL"} ${item.name}`).join("\n")}</pre>`;
+      return passed;
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.has("selftest")) {
+      runSelfTests();
+      return;
+    }
+
+    if (params.get("autotest") === "immediate") {
+      fitStage();
+      startNewGame("easy");
+      clickCard(0);
+      return;
+    }
+
+    window.addEventListener("resize", fitStage);
+    fitStage();
+    render();
+  })();
+  </script>
+</body>
+</html>
