@@ -1,8 +1,22 @@
 # 神秘卡牌勇者 HTML 版
 
+## 永久公网地址
+
+这个地址托管在 GitHub Pages，其他电脑、手机在任何地点都能访问，不需要本机开机：
+
+```text
+https://sizhongyan.github.io/mystery-card-hero/
+```
+
+仓库地址：
+
+```text
+https://github.com/sizhongyan/mystery-card-hero
+```
+
 ## 打开方式
 
-当前本地网址：
+本地测试网址：
 
 ```text
 http://127.0.0.1:8765/
